@@ -1,0 +1,15 @@
+select sum(gmv) from summary;
+select count(distinct restaurant_id) from summary where clicks>0;
+select sum(clicks)*1.0/sum(served) from summary;
+select sum(converted)*1.0/sum(clicks) from summary;
+select round(sum(spend),2) from summary;
+select sum(revenue)/sum(spend),sum(revenue),sum(attributed) from summary;
+select city,sum(clicks)*1.0/sum(served) from summary group by city order by 2 desc limit 1;
+select cuisine,sum(converted)*1.0/sum(clicks) from summary group by cuisine order by 2 desc limit 1;
+with x as (select advertiser,week>16-8*early post,sum(gmv)*1.0/sum(orders) a from summary group by 1,2) select max(iif(advertiser and post,a,null)),max(iif(not advertiser and post,a,null)),max(iif(advertiser and not post,a,null)) from x;
+with w as (select week,gmv,lag(gmv) over(order by week) prev from weekly where city='Kolkata') select week,gmv,prev-gmv loss,1.0-gmv*1.0/prev decline from w order by gmv limit 1;
+select sum(cancelled)*1.0/sum(attempts),sum(failed)*1.0/sum(attempts) from summary;
+select restaurant_id,name,round(sum(spend),2) from summary join restaurants using(restaurant_id) group by restaurant_id order by 3 desc limit 1;
+with a as (select restaurant_id,sum(spend) s from summary group by 1 having sum(clicks)>0),b as (select s,row_number() over(order by s desc) i,count(*) over() n from a) select sum(case when i<=(n+9)/10 then s end)/sum(s) share,max(n) advertisers from b;
+select sum(iif(week=21,gmv,-gmv)) change,sum(iif(week=21,gmv,-gmv))*1.0/sum(iif(week=20,gmv,0)) rate from weekly where week in (20,21);
+select customers from reach;
