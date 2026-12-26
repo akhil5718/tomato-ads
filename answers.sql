@@ -1,0 +1,15 @@
+select sum(items_value_inr) GMV from orders where status='delivered';
+select count(distinct restaurant_id) advertisers from ads;
+select count(*)*1.0/(select sum(impressions) from impressions) CTR from ads;
+select avg(conversions>0) CVR from ads;
+select round(sum(cost_inr),2) spend from ads;
+select sum(revenue)/sum(cost_inr) ROAS,sum(revenue) attributed_GMV,sum(conversions) orders from ads;
+select city,count(*)*1.0/served CTR from ads join (select city,sum(impressions) served from impressions group by city) using(city) group by city order by CTR desc limit 1;
+select cuisine,avg(conversions>0) CVR from ads group by cuisine order by CVR desc limit 1;
+select avg(case when advertiser then items_value_inr end) boosted,avg(case when not advertiser then items_value_inr end) others,(select avg(items_value_inr) from orders where advertiser and week<=16-8*early and status='delivered') pre from orders where status='delivered' and week>16-8*early;
+with w as (select week,gmv,lag(gmv) over(order by week) prev from weekly where city='Kolkata') select week,gmv,prev-gmv loss,1.0-gmv*1.0/prev decline from w order by gmv limit 1;
+select avg(status='cancelled') cancelled,avg(status='payment_failed') failed from orders;
+select restaurant_id,name,round(sum(cost_inr),2) spend from ads join restaurants using(restaurant_id) group by restaurant_id order by spend desc limit 1;
+with a as (select restaurant_id,sum(cost_inr) s from ads group by 1),b as (select s,row_number() over(order by s desc) i,count(*) over() n from a) select sum(case when i<=(n+9)/10 then s end)/sum(s) share,max(n) advertisers from b;
+select sum(iif(week=21,gmv,-gmv)) change,sum(iif(week=21,gmv,-gmv))*1.0/sum(iif(week=20,gmv,0)) rate from weekly where week in (20,21);
+select count(distinct customer_id) customers from ads where conversions>0;

@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Boost | Tomato Ads</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5f0;color:#162f30;font:15px/1.5 system-ui;margin:0}main{max-width:1130px;margin:auto;padding:3vw}header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:18px}strong{font-size:22px;letter-spacing:-1px}strong b,a{color:#bf3927}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-1.6px;margin:22px 0 6px}nav{margin:20px 0}button,select,input{font:inherit;border:1px solid #d3dcd9;background:white;color:inherit;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer}button:hover,.on{background:#164e49;color:white}article,.card{padding:20px;border:1px solid #dde2dc;border-radius:13px;background:white;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{margin:0;color:#536562}.card b{display:block;color:#143d39;font-size:21px}.note{background:#ffebdc;padding:14px;border-left:4px solid #cc472a}small{color:#516764}input{flex:1;min-width:200px}pre{white-space:pre-wrap;overflow-wrap:anywhere}svg{width:100%}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}article{overflow:auto}[hidden]{display:none!important}
+</style><main><header><strong><b>tomato</b> / Boost</strong><small>06 Apr — 04 Oct 2026 &nbsp; • &nbsp; IST &nbsp; / &nbsp; INR</small><a href="/memo.pdf">CFO memo ↗</a></header>
+<nav><button class=on>Ads team</button><button>Restaurant</button><button>Ask Boost</button></nav>
+<section id=dash><h1 id=title></h1><div class=row><select id=scope></select><select id=period></select></div><p id=insight></p><div id=cards class=grid></div><article><div class=row><strong>Weekly performance</strong><select id=metric></select></div><div id=plot></div><small id=forecast></small></article><div id=alertbox></div><article id=rank></article><small>GMV uses delivered item value. Attribution uses the last same-restaurant click within 24 hours. Ad metrics use click date. CTR uses served impressions.</small></section>
+<section id=chat hidden><h1>Ask Boost</h1><p>Ask for one metric by city, cuisine, week or restaurant ID. Try a sample below.</p><form class=row><input id=q required value="CTR by city"><button class=on>Ask</button></form><p id=samples></p><article><pre id=answer></pre><div id=visual></div><details open><summary>Executed SQL</summary><pre id=sql></pre></details></article></section></main>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>x==null?'—':x.toLocaleString('en-IN',{maximumFractionDigits:2}),pct=x=>x==null?'—':fmt(100*x)+'%',names=['GMV','Orders','Clicks','Spend','Attributed GMV','Impressions','Converted clicks','Attempts','Failures','ROAS','CTR','Click CVR','Payment failure rate'],show=(x,i)=>i>=10?pct(x):fmt(x)+(i===9&&x!=null?'×':''),opt=(v,t)=>'<option value="'+v+'">'+t+'</option>'
+let R,D,mode=0,ids
+function total(rows){let a=Array(9).fill(0);for(let r of rows)a.forEach((_,i)=>a[i]+=r[i+2]);let div=(i,j)=>a[j]?a[i]/a[j]:null;return a.concat(div(4,3),div(2,5),div(6,2),div(8,7))}
+function init(){ $('dash').hidden=mode===2;$('chat').hidden=mode!==2;if(mode===2)return
+$('title').textContent=mode?'Restaurant results':'Boost performance'
+$('scope').innerHTML=mode?R.map(([id,n,c])=>opt(id,n+' · '+c+' · '+id)).join(''):['All cities',...new Set(R.map(r=>r[2]))].map(c=>opt(c,c)).join('')
+if(mode)$('scope').value='RCHE093';draw()}
+function draw(){
+let s=$('scope').value,w=+$('period').value,i=+$('metric').value,sel=R.filter(r=>mode?r[0]===s:s==='All cities'||r[2]===s),set=new Set(sel.map(r=>r[0])),all=D.filter(r=>set.has(r[0])),rows=all.filter(r=>!w||r[1]===w),a=total(rows)
+$('insight').textContent=mode?'Your attributed sales include orders you might have received anyway. Use a holdout before raising bids.':'Early rollout only  •  3.00× attributed vs 0.48× incremental ROAS (95% interval −0.59 to 1.56). This estimate covers all four early cities.'
+$('cards').innerHTML=(mode?[1,0,3,4,9,11]:[0,1,3,9,10,11]).map(k=>'<div class=card>'+names[k]+'<b>'+show(a[k],k)+'</b></div>').join('')
+let weeks=Array.from({length:26},(_,j)=>total(all.filter(r=>r[1]===j+1))),v=weeks.map(r=>r[i]),mx=Math.max(1,...v)
+$('plot').innerHTML='<svg viewBox="0 0 950 220">'+v.map((x,j)=>{let h=x*166/mx;return '<rect x="'+(j*36+9)+'" y="'+(183-h)+'" width="26" height="'+h+'" rx="3" fill="'+(j+1===(w||21)?'#d54b2d':'#20776e')+'"><title>W'+(j+1)+' · '+show(x,i)+'</title></rect><text x="'+(j*36+22)+'" text-anchor="middle" y="204" font-size="13">'+(j+1)+'</text>'}).join('')+'</svg>'
+let g=weeks.map(r=>r[0]),pred=g.slice(-4).reduce((x,y)=>x+y)/4,err=g.slice(4).map((x,j)=>Math.abs(x-g.slice(j,j+4).reduce((a,b)=>a+b)/4)).sort((a,b)=>a-b)[20]
+$('forecast').textContent='Peak '+show(Math.max(...v),i)+' · Orange marks W'+(w||21)+' · W27 GMV forecast INR '+fmt(pred)+' ('+fmt(Math.max(0,pred-err))+' – '+fmt(pred+err)+'). Four-week mean ± historical 90th percentile absolute error, 22 rolling checks. Coverage may shift.'
+let flags=[]
+for(let c of new Set(sel.map(r=>r[2]))){let subset=new Set(sel.filter(r=>r[2]===c).map(r=>r[0])),rs=rows.filter(r=>subset.has(r[0]));for(let j=1;j<=26;j++){let t=total(rs.filter(r=>r[1]===j));if(t[7]>=20&&t[12]>.08)flags.push(c+' W'+j+' · '+pct(t[12])+' payments failed')}}
+$('alertbox').innerHTML=flags.length?'<p class=note>'+flags.join(' / ')+' (threshold 8%, ≥20 attempts)</p>':''
+let labels=mode?[...new Set(rows.map(r=>r[1]))].sort((a,b)=>b-a):[...new Set(sel.map(r=>r[2]))]
+$('rank').innerHTML='<table><tr><th>'+(mode?'Week':'City')+'</th>'+[0,2,3,9,10,12].map(k=>'<th>'+names[k]+'</th>').join('')+'</tr>'+labels.map(l=>{let set=new Set(sel.filter(r=>r[2]===l).map(r=>r[0])),t=total(rows.filter(r=>mode?r[1]===l:set.has(r[0])));return '<tr><td>'+l+'</td>'+[0,2,3,9,10,12].map(k=>'<td>'+show(t[k],k)+'</td>').join('')+'</tr>'}).join('')+'</table>'}
+async function ask(){let q=$('q').value;$('answer').textContent='Calculating…';$('visual').replaceChildren();$('sql').textContent=''
+let r=await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({question:q})})).json();$('answer').textContent=r.answer;$('sql').textContent=r.sql
+let lines=r.answer.split('\n').slice(1).map(l=>l.split('   '));if(lines.length===1&&!/week=|date like/.test(r.answer)){let trend=await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({question:q+' by week'})})).json();lines=trend.answer.split('\n').slice(1).map(l=>l.split('   '))}
+let vals=lines.map(l=>parseFloat(l[1].replaceAll(',','')));lines.forEach(([k,x],j)=>{let b=document.createElement('div');b.style='background:#d9eee6;margin:4px;padding:3px;white-space:nowrap;width:'+90*vals[j]/Math.max(...vals,0.001)+'%';b.textContent=k+' · '+x;$('visual').append(b)})}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();ask()}
+for(let t of ['ROAS by city','GMV in Kolkata by week','Which cuisine converts best?','Incremental ROAS']){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('q').value=t;ask()};$('samples').append(b)}
+$('period').innerHTML=opt(0,'All weeks')+Array.from({length:26},(_,i)=>opt(i+1,'Week '+(i+1))).join('')
+$('metric').innerHTML=names.map((n,i)=>opt(i,n)).join('')
+for(let e of document.querySelectorAll('select'))e.onchange=draw
+fetch('/data').then(r=>r.json()).then(data=>{[R,D]=data;init();document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>{document.querySelector('nav .on').className='';b.className='on';mode=j;init();if(j===2)ask()})})
+</script>

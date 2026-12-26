@@ -1,0 +1,16 @@
+Question,Answer,SQL
+1. What was total GMV over the six months?,GMV=440228493,select sum(items_value_inr) GMV from orders where status='delivered';
+2. How many restaurants ran Boost at least once?,advertisers=411,select count(distinct restaurant_id) advertisers from ads;
+3. What is the overall CTR of Boost?,CTR=0.0229370580267,select count(*)*1.0/(select sum(impressions) from impressions) CTR from ads;
+4. What share of Boost clicks led to an order?,CVR=0.0523683151193,select avg(conversions>0) CVR from ads;
+5. What was total ad spend?,spend=7774394.02,"select round(sum(cost_inr),2) spend from ads;"
+6. What is the ROAS of Boost the way sales measures it?,ROAS=3.12425636487 | attributed_GMV=24289200 | orders=42176,"select sum(revenue)/sum(cost_inr) ROAS,sum(revenue) attributed_GMV,sum(conversions) orders from ads;"
+7. Which city has the highest CTR?,city=Ahmedabad | CTR=0.0332803487529,"select city,count(*)*1.0/served CTR from ads join (select city,sum(impressions) served from impressions group by city) using(city) group by city order by CTR desc limit 1;"
+8. Which cuisine converts clicks to orders best?,cuisine=Pizza | CVR=0.0595568907247,"select cuisine,avg(conversions>0) CVR from ads group by cuisine order by CVR desc limit 1;"
+"9. After launch, is the average order value different at restaurants that ran Boost?",boosted=573.554713515 | others=573.916235767 | pre=584.571793702,"select avg(case when advertiser then items_value_inr end) boosted,avg(case when not advertiser then items_value_inr end) others,(select avg(items_value_inr) from orders where advertiser and week<=16-8*early and status='delivered') pre from orders where status='delivered' and week>16-8*early;"
+"10. Which week had the lowest GMV in Kolkata, and by how much did it fall?",week=21 | gmv=1498844 | loss=396176 | decline=0.209061645787,"with w as (select week,gmv,lag(gmv) over(order by week) prev from weekly where city='Kolkata') select week,gmv,prev-gmv loss,1.0-gmv*1.0/prev decline from w order by gmv limit 1;"
+"11. What share of orders were cancelled, and what share failed at payment?",cancelled=0.0394859194394 | failed=0.0158879713278,"select avg(status='cancelled') cancelled,avg(status='payment_failed') failed from orders;"
+"12. Which restaurant spent the most on Boost, and how much?",restaurant_id=RCHE093 | name=Che Street Food Kitchen 93 | spend=40783.67,"select restaurant_id,name,round(sum(cost_inr),2) spend from ads join restaurants using(restaurant_id) group by restaurant_id order by spend desc limit 1;"
+13. What share of all ad spend comes from the top 10% of advertisers?,share=0.192561986973 | advertisers=411,"with a as (select restaurant_id,sum(cost_inr) s from ads group by 1),b as (select s,row_number() over(order by s desc) i,count(*) over() n from a) select sum(case when i<=(n+9)/10 then s end)/sum(s) share,max(n) advertisers from b;"
+14. How did all-India GMV change in week 21 compared with week 20?,change=114736 | rate=0.00665159907721,"select sum(iif(week=21,gmv,-gmv)) change,sum(iif(week=21,gmv,-gmv))*1.0/sum(iif(week=20,gmv,0)) rate from weekly where week in (20,21);"
+15. How many distinct customers clicked an ad and then ordered from that restaurant?,customers=34483,select count(distinct customer_id) customers from ads where conversions>0;

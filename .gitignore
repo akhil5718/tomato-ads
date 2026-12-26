@@ -1,0 +1,32 @@
+# Local data and generated snapshots
+*.db*
+*.sqlite*
+*.zip
+*.csv
+!answers.csv
+!evaluation.csv
+*.parquet
+Dashboard.html
+raw/
+data/
+work/
+# Credentials and machine-specific files
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*credentials*
+*secrets*
+.streamlit/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

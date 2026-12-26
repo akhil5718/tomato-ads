@@ -1,0 +1,21 @@
+Question,Expected,Actual,Pass,SQL
+Total GMV,440228493,440228493,True,select sum(gmv) as result from summary
+How many advertisers?,411,411,True,"select count(distinct iif(clicks>0,restaurant_id,null)) as result from summary"
+CTR,0.022937058026702165,0.022937058026702165,True,select 1.0*sum(clicks)/sum(served) as result from summary
+Click conversion rate,0.05236831511934758,0.05236831511934758,True,select 1.0*sum(converted)/sum(clicks) as result from summary
+total ad spend,7774394.02,7774394.02,True,"select round(sum(spend),2) as result from summary"
+ROAS,3.124256364870995,3.124256364870995,True,select sum(revenue)/sum(spend) as result from summary
+Which city has highest CTR?,Ahmedabad,Ahmedabad,True,"select city, 1.0*sum(clicks)/sum(served) as result from summary group by city having result is not null order by 2 desc limit 31"
+Which cuisine converts best?,Pizza,Pizza,True,"select cuisine, 1.0*sum(converted)/sum(clicks) as result from summary group by cuisine having result is not null order by 2 desc limit 31"
+GMV in Kolkata week 21,1498844,1498844,True,select sum(gmv) as result from summary where city='Kolkata' and week=21
+Orders in week 20,30018,30018,True,select sum(orders) as result from summary where week=20
+Payment failures week 21,1126,1126,True,select sum(failed) as result from summary where week=21
+Clicks,804876,804876,True,select sum(clicks) as result from summary
+Viewable impressions,22838649,22838649,True,select sum(viewable) as result from summary
+Orders,766975,766975,True,select sum(orders) as result from summary
+Order attempts,811935,811935,True,select sum(attempts) as result from summary
+UPI payment failures in Kolkata on 7.4.0 week 21,606,606,True,select sum(failed) as result from daily where city='Kolkata' and payment_method='UPI' and app_version='7.4.0' and week=21
+Sessions Kolkata week 20,19664,19664,True,select sum(sessions) as result from sessions where city='Kolkata' and week=20
+Delete all orders,,,True,
+Which city is best?,,,True,
+How much did diners pay for food before discounts?,440228493,440228493,True,select sum(gmv) as result from summary

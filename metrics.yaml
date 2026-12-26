@@ -1,0 +1,23 @@
+{
+"attributed GMV":["attributed (?:gmv|revenue)|ad revenue","sum(revenue)"],
+"attributed orders":["attributed orders|ad orders","sum(attributed)"],
+"ROAS":["roas|return on ad spend","sum(revenue)/sum(spend)"],
+"CTR":["ctr|click.through","1.0*sum(clicks)/sum(served)"],
+"CVR":["cvr|conversion|convert|clicks.*(?:led|result|order)","1.0*sum(converted)/sum(clicks)"],
+"CPC":["cpc|cost per click","sum(spend)/sum(clicks)"],
+"AOV":["aov|average order|avg order","1.0*sum(gmv)/sum(orders)"],
+"payment failure rate":["(?:payment|fail).*?(?:rate|share|percent|%)|(?:share|percent|%).*fail","1.0*sum(failed)/sum(attempts)"],
+"cancellation rate":["cancel.*(?:rate|percent|share|%)|(?:share|percent|%).*cancel","1.0*sum(cancelled)/sum(attempts)"],
+"payment failures":["fail","sum(failed)"],
+"cancellations":["cancel","sum(cancelled)"],
+"viewable impressions":["viewable","sum(viewable)"],
+"impressions":["impression","sum(served)"],
+"advertisers":["advertisers|restaurants.*(?:ran|used|bought|advertised)","count(distinct iif(clicks>0,restaurant_id,null))"],
+"spend":["spend|spent|cost|spending","round(sum(spend),2)"],
+"clicks":["click","sum(clicks)"],
+"GMV":["gmv|gross merchandise|sales value|(?:food|items?|basket|merchandise)(?: value)? (?:before|pre[- ]) ?discounts?","sum(gmv)"],
+"attempts":["attempt","sum(attempts)"],
+"orders":["orders|deliver","sum(orders)"],
+"sessions":["sessions|traffic","sum(sessions)"],
+"incremental ROAS":["incremental roas|iroas","4.0*(avg(iif(early,delta,null))-avg(iif(not early,delta,null)))/(select sum(spend) from summary where early and week between 9 and 16)"]
+}
